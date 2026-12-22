@@ -3,8 +3,9 @@ import type { Place } from '../lib/types';
 import { searchPlaces } from '../lib/weather';
 import { KOPER, cacheCount, locate, type Settings, type WeatherState } from '../lib/store';
 import { describe } from '../lib/cities';
-import { prepare, useVoice, voiceSize } from '../voice/player';
+import { prepare, stop, useVoice, voiceSize } from '../voice/player';
 import { LEVELS, type Level } from '../personality/engine';
+import { INTROS, removeOwn, saveOwn, startIntro, stopIntro, useIntro, type Intro } from '../voice/intro';
 import { Globe } from './Globe';
 import { Speak } from './Speak';
 import { Icon } from './icons';
@@ -64,8 +65,21 @@ export function SettingsSheet({ s, set, w, place, onClose, onBoot, install, geo 
       <Toggle on={s.boot} set={(b) => up({ boot: b })} label="Zagonska animacija" /><button className="link" onClick={onBoot}>Pokaži jo zdaj</button>
       <div className="seg" role="group" aria-label="Vremenski učinki">{([['full', 'Animirano'], ['calm', 'Mirujoče'], ['off', 'Izklopljeno']] as const).map(([k, n]) => <button key={k} aria-pressed={s.fx === k} onClick={() => up({ fx: k })}>{n}</button>)}</div>
       <Toggle on={s.sir} set={(b) => up({ sir: b })} label="Angleški glas uporablja naziv »sir«" />
+      {s.boot && <IntroPicker s={s} up={up} />}
       <h3>Lokacija</h3><Toggle on={s.autoLoc} set={(b) => up({ autoLoc: b })} label="Samodejno osveževanje lokacije" hint="Deluje, ko je izbrana Moja lokacija in je dostop dovoljen" />
       <h3>Namestitev</h3>{standalone ? <p>Aplikacija je nameščena.</p> : install ? <button className="speak wide" onClick={() => void install.prompt()}><Icon n="plus" /><span>Namesti na napravo</span></button> : <p className="note">V Chromu na Androidu odprite meni ⋮ in izberite Dodaj na začetni zaslon.</p>}
       <p className="note">Podatki: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (CC BY 4.0, nekomercialna uporaba), radar <a href="https://www.rainviewer.com/" target="_blank" rel="noreferrer">RainViewer</a>, obrisi Natural Earth. Angleški glas: Kokoro-82M (Apache 2.0). Slovenski glas: <a href="https://github.com/dl1ch/open-slovene-speech" target="_blank" rel="noreferrer">Open Slovene Speech</a>, posnetki ARTUR 1.0, naglasi Sloleks 3.1 (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>), zvok je prilagojen.</p>
     </Sheet>);
+}
+
+function IntroPicker({ s, up }: { s: Settings; up: (p: Partial<Settings>) => void }) {
+  const [err, setErr] = useState(''), sound = useIntro(), ready = s.intro !== 'off' && (s.intro !== 'own' || !!s.introName);
+  const pick = (f?: File) => { if (!f) return; setErr(''); saveOwn(f).then(() => up({ intro: 'own', introName: f.name }), (e: Error) => setErr(e.message)); };
+  return (
+    <><h3>Zvok ob zagonu</h3>
+      <div className="levels" role="radiogroup" aria-label="Zvok ob zagonu">{(Object.keys(INTROS) as Intro[]).map((k) => <label key={k}><input type="radio" name="intro" checked={s.intro === k} onChange={() => { stopIntro(); up({ intro: k }); }} /><span>{INTROS[k].sl}<small>{INTROS[k].hint}</small></span></label>)}</div>
+      {s.intro === 'own' && <p className="own"><label className="link">{s.introName ? 'Zamenjaj skladbo' : 'Izberi skladbo s telefona'}<input className="sr" type="file" accept="audio/*" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>{s.introName && <><span>{s.introName}</span><button className="link" onClick={() => { stopIntro(); void removeOwn(); up({ introName: '' }); }}>Odstrani</button></>}</p>}
+      {err && <p className="err" role="alert">{err}</p>}
+      {ready && <button className="speak wide" onClick={() => { if (sound === 'playing') return stopIntro(); stop(); void startIntro({ kind: s.intro, voice: s.voice, lang: s.lang, sir: s.sir }); }}><Icon n={sound === 'playing' ? 'stop' : 'play'} /><span>{sound === 'playing' ? 'Ustavi' : 'Preizkusi zvok'}</span></button>}
+      <p className="note">Brskalnik zvok pogosto dovoli šele po dotiku. Takrat se na zagonskem zaslonu prikaže »Dotaknite se za zvok«.</p></>);
 }

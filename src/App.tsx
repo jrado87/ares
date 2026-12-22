@@ -7,6 +7,7 @@ import { localIso } from './lib/weather';
 import { computeAlerts } from './lib/analysis';
 import { clean, sayAlert } from './lib/speech';
 import { speak } from './voice/player';
+import { stopIntro, useIntro } from './voice/intro';
 import { newSession } from './personality/respond';
 import { Boot } from './ui/Boot';
 import { Scene } from './ui/Scene';
@@ -41,9 +42,10 @@ export default function App() {
     localStorage.setItem('ares.spoken', JSON.stringify([...seen, ...fresh.map((a) => `${place.id}|${a.type}|${a.date}`)].slice(-80)));
     void speak(clean([...fresh.slice(0, 3).flatMap((a) => sayAlert(a, v)), 'own']), s.rate, s.lang);
   }, [v?.fetchedAt, s.voice, s.voiceAlerts, boot]);
+  const playing = useIntro() === 'playing';
   const go = useCallback((t: Tab, d: string | null = null) => { setFocus(d); setTab(t); if (!d) scrollTo(0, 0); }, []);
   const dark = v ? v.liveIsForecast : false, savedAt = v ? localIso(v.fetchedAt, v.offset) : '';
-  if (boot) return <Boot w={w} name={place.name} onDone={() => setBoot(false)} />;
+  if (boot) return <Boot w={w} name={place.name} s={s} onDone={() => setBoot(false)} />;
   return (
     <VoiceCfg.Provider value={cfg}>
       <Scene c={v?.live ?? null} fx={s.fx} />
@@ -59,6 +61,7 @@ export default function App() {
               : tab === 'now' ? <NowView v={v} sir={s.sir} humour={s.humour} /> : tab === 'week' ? <WeekView v={v} focus={focus} /> : tab === 'plan' ? <PlanView v={v} /> : <Suspense fallback={<p className="lede">Odpiram zemljevid …</p>}><MapView v={v} fx={s.fx} /></Suspense>}
         </main>
       </div>
+      {playing && <button className="hush" onClick={stopIntro}>Ustavi zvok</button>}
       {sheet === 'places' && <PlacesSheet place={place} favs={favs} setFavs={setFavs} choose={(p) => { setPlace(p); session.current = newSession(memory); }} auto={(b) => setS((x) => ({ ...x, autoLoc: b }))} moving={s.fx === 'full'} onClose={() => setSheet(null)} />}
       {sheet === 'sys' && <SettingsSheet s={s} set={setS} w={w} place={place} geo={geo} install={install} onClose={() => setSheet(null)} onBoot={() => { setSheet(null); setBoot(true); }} />}
     </VoiceCfg.Provider>);

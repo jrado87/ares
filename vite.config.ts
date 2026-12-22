@@ -15,7 +15,7 @@ export default defineConfig({
     },
     workbox: {
       // Napoved shrani aplikacija sama skupaj s časom prejema, zato je tu namenoma ni. Glas upravlja predvajalnik.
-      globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icon-*.png'], globIgnores: ['voice/**'], navigateFallback: 'index.html', cleanupOutdatedCaches: true, maximumFileSizeToCacheInBytes: 3e6,
+      globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icon-*.png', 'sound/*.mp3'], globIgnores: ['voice/**'], navigateFallback: 'index.html', cleanupOutdatedCaches: true, maximumFileSizeToCacheInBytes: 3e6,
       runtimeCaching: [{ urlPattern: /countries-10m.*\.json$/, handler: 'CacheFirst', options: { cacheName: 'ares-obrisi', expiration: { maxEntries: 2 } } }],
     },
   })],

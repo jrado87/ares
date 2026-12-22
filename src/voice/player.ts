@@ -1,5 +1,6 @@
 /** Predvajalnik glasovnega paketa. Paket se prenese ob prvi uporabi in ostane v predpomnilniku naprave. */
 import { useSyncExternalStore } from 'react';
+import { stopIntro } from './intro';
 import { forLang, type Lang } from '../personality/engine';
 export type { Lang };
 type Index = { size: number; clips: Record<string, [number, number]> };
@@ -45,7 +46,7 @@ export function stop() { run++; audio?.pause(); set({ speaking: false }); }
 
 /** Pokličite iz uporabnikovega dotika: mobilni brskalniki sicer zvok zadržijo. */
 export async function speak(ids: string[], rate: number, lang: Lang) {
-  stop(); if (!ids.length) return; const me = run;
+  stop(); if (!ids.length) return; stopIntro(); const me = run;
   audio ??= new Audio(); audio.src = SILENCE; void audio.play().catch(() => {});
   try { await prepare(lang); } catch { return; }
   if (me !== run) return; set({ speaking: true, error: undefined }); const { index, pack } = packs.get(lang)!;

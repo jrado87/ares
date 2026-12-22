@@ -69,6 +69,12 @@ V nastavitvah izberete britansko angleščino ali slovenščino. Vsak jezik ima 
 
 Glasova sta sintetična in ne posnemata nobenega igralca ali filmskega lika.
 
+### Zvok ob zagonu
+
+V nastavitvah izberete zagonski zvok, rockovski uvod, svojo skladbo ali tišino. Priložena zvoka sta izvirna in v celoti izračunana s `python scripts/zvok.py public/sound`, brez tujih posnetkov. Svoja skladba ostane v shrambi brskalnika na napravi in se nikamor ne pošlje. Tujih skladb ne dodajajte v repozitorij, ker je stran javna.
+
+Brskalniki zvok pogosto zadržijo do prvega dotika. Takrat se na zagonskem zaslonu za največ osem sekund prikaže »Dotaknite se za zvok«, nato se aplikacija odpre brez zvoka.
+
 ### Osebnost
 
 Modul `src/personality/` je ločen od vremenskega dela in podatkov nikoli ne spreminja:

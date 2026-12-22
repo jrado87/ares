@@ -1,3 +1,4 @@
+import { skyCode } from '../src/lib/weather';
 import { describe, expect, it } from 'vitest';
 import { answer, briefingText, norm, parse, type Ctx } from '../src/lib/assistant';
 import { ACT_IDS, bestDay, computeAlerts, planWeek, turns } from '../src/lib/analysis';
@@ -72,4 +73,11 @@ describe('stari podatki', () => {
   it('trenutne vrednosti po 90 minutah označi kot napoved', () => { expect(makeView(fc, Date.parse('2026-06-01T08:00:00Z'))!.liveIsForecast).toBe(false); expect(makeView(fc, Date.parse('2026-06-01T12:00:00Z'))!.liveIsForecast).toBe(true); });
   it('izloči pretekle dneve in zavrne pretečeno napoved', () => { expect(makeView(fc, Date.parse('2026-06-03T12:00:00Z'))!.days[0].date).toBe('2026-06-03'); expect(makeView(fc, Date.parse('2026-07-03T12:00:00Z'))).toBeNull(); });
   it('nepopoln odgovor vira zavrne', () => expect(() => parseForecast({ hourly: {} }, KOPER, 0)).toThrow());
+});
+
+describe('oblačnost in opis neba', () => {
+  it('se ujemata, padavine in megla ostanejo', () => {
+    expect(skyCode(2, 86)).toBe(3); expect(skyCode(3, 20)).toBe(1); expect(skyCode(1, 5)).toBe(0); expect(skyCode(2, 60)).toBe(2);
+    for (const c of [45, 61, 95]) expect(skyCode(c, 10)).toBe(c); expect(skyCode(2, NaN)).toBe(2); expect(skyCode(NaN, 50)).toBeNaN();
+  });
 });
