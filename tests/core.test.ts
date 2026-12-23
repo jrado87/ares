@@ -1,3 +1,4 @@
+import { measure } from '../src/voice/levels';
 import { skyCode } from '../src/lib/weather';
 import { describe, expect, it } from 'vitest';
 import { answer, briefingText, norm, parse, type Ctx } from '../src/lib/assistant';
@@ -80,4 +81,11 @@ describe('oblačnost in opis neba', () => {
     expect(skyCode(2, 86)).toBe(3); expect(skyCode(3, 20)).toBe(1); expect(skyCode(1, 5)).toBe(0); expect(skyCode(2, 60)).toBe(2);
     for (const c of [45, 61, 95]) expect(skyCode(c, 10)).toBe(c); expect(skyCode(2, NaN)).toBe(2); expect(skyCode(NaN, 50)).toBeNaN();
   });
+});
+describe('glasnost za zagonsko animacijo', () => {
+  it('loči nizke in visoke tone ter sledi času', () => {
+    const rate = 22050, x = Float32Array.from({ length: rate * 2 }, (_, i) => Math.sin(2 * Math.PI * (i < rate ? 60 : 6000) * i / rate)), l = measure(x, rate);
+    expect(l.low).toHaveLength(60); expect(l.low[15]).toBeGreaterThan(.9); expect(l.low[45]).toBeLessThan(.4); expect(l.high[45]).toBeGreaterThan(.9); expect(l.high[15]).toBeLessThan(.4);
+  });
+  it('tišina ne povzroči napake', () => { expect([...measure(new Float32Array(22050), 22050).mid].every((v) => v === 0)).toBe(true); });
 });

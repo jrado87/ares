@@ -71,7 +71,9 @@ Glasova sta sintetična in ne posnemata nobenega igralca ali filmskega lika.
 
 ### Zvok ob zagonu
 
-V nastavitvah izberete zagon velikega stroja (12 s), rockovski uvod (13 s) ali tišino. Po zvoku ARES pozdravi, nato se odpre napoved. »Preskoči« oboje ustavi. Zvoka sta izvirna in v celoti izračunana s `python scripts/zvok.py public/sound`, brez tujih posnetkov. Pozdrav sestavi `scripts/pozdrav.py`.
+V nastavitvah izberete »Zagon sistema« (16 s, privzet), zagon velikega stroja (12 s), rockovski uvod (13 s), svoj zvok z naprave ali tišino. Po zvoku ARES pozdravi, nato se odpre napoved. »Preskoči« oboje ustavi. `start.mp3` je posnetek lastnika projekta. Stroj in rockovski uvod sta v celoti izračunana s `python scripts/zvok.py public/sound`. Pozdrav sestavi `scripts/pozdrav.py`.
+
+Zagonska animacija ne prikazuje izmišljenih meritev: obroč kaže delež predvajanega zvoka, žarki in valovi pa njegovo izmerjeno glasnost (`src/voice/levels.ts`). Ob mirujočem prikazu ostane samo obroč.
 
 Brskalniki zvok pogosto zadržijo do prvega dotika. Takrat se na zagonskem zaslonu za največ osem sekund prikaže »Dotaknite se za zvok«, nato se aplikacija odpre brez zvoka.
 

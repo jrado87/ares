@@ -5,8 +5,8 @@ import type { Intro } from '../voice/intro';
 import { FRESH_MIN, fetchForecast, makeView } from './weather';
 
 export const KOPER: Place = { id: 'koper', name: 'Koper', region: 'Slovenska Istra', lat: 45.5481, lon: 13.7302 };
-export interface Settings { voice: boolean; rate: number; voiceAlerts: boolean; boot: boolean; fx: 'full' | 'calm' | 'off'; sir: boolean; humour: Level; lang: 'en' | 'sl'; autoLoc: boolean; mic: boolean; intro: Intro; introName: string; music: boolean; musicLevel: number }
-export const DEFAULTS: Settings = { voice: true, rate: 1, voiceAlerts: false, boot: true, fx: 'full', sir: true, humour: 'sarcastic', lang: 'en', autoLoc: false, mic: false, intro: 'chime', introName: '', music: true, musicLevel: .35 };
+export interface Settings { voice: boolean; rate: number; voiceAlerts: boolean; boot: boolean; fx: 'full' | 'calm' | 'off'; sir: boolean; humour: Level; lang: 'en' | 'sl'; autoLoc: boolean; mic: boolean; intro: Intro; introName: string; mineName: string; music: boolean; musicLevel: number }
+export const DEFAULTS: Settings = { voice: true, rate: 1, voiceAlerts: false, boot: true, fx: 'full', sir: true, humour: 'sarcastic', lang: 'en', autoLoc: false, mic: false, intro: 'start', introName: '', mineName: '', music: true, musicLevel: .35 };
 
 export function load<T>(key: string, fallback: T): T { try { const s = localStorage.getItem('ares.' + key); return s ? JSON.parse(s) : fallback; } catch { return fallback; } }
 export function save(key: string, value: unknown) { try { localStorage.setItem('ares.' + key, JSON.stringify(value)); return true; } catch { return false; } }

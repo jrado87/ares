@@ -1,6 +1,7 @@
 /** Uporabnikova skladba v ozadju. Datoteka ostane v shrambi brskalnika na napravi in se nikamor ne pošlje. */
 import { useSyncExternalStore } from 'react';
-const BOX = 'ares-moja-skladba', KEY = 'moja-skladba', MAX_MB = 60;
+import { readOwn, saveOwnFile } from './ownfile';
+const BOX = 'ares-moja-skladba';
 /** Med govorom ostane petina izbrane glasnosti. */
 const DUCK = .2;
 
@@ -27,8 +28,8 @@ async function play() {
   if (busy) return; busy = true;
   try {
     if (!audio) {
-      const r = 'caches' in window ? await (await caches.open(BOX)).match(KEY) : undefined; if (!r) return set('error');
-      url = URL.createObjectURL(await r.blob()); audio = new Audio(url); audio.loop = true; audio.volume = 0;
+      const f = await readOwn(BOX); if (!f) return set('error');
+      url = URL.createObjectURL(f); audio = new Audio(url); audio.loop = true; audio.volume = 0;
       audio.onpause = () => { if (want && !document.hidden) { want = false; set('off'); onStop(); } }; audio.onerror = () => set('error');
     }
     if (!want || document.hidden) return;
@@ -45,11 +46,5 @@ export function setMusic(o: { on: boolean; level: number; duck: boolean }) {
 }
 function drop() { const a = audio; audio = null; clearInterval(fader); if (a) { a.onpause = a.onerror = null; a.pause(); } if (url) URL.revokeObjectURL(url); url = ''; want = false; set('off'); }
 
-export async function saveTrack(f: File): Promise<void> {
-  if (f.size > MAX_MB * 1e6) throw new Error(`Datoteka je prevelika. Največ je ${MAX_MB} MB.`);
-  const u = URL.createObjectURL(f);
-  try { await new Promise<void>((ok, no) => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => ok(); a.onerror = () => no(new Error('Te datoteke brskalnik ne zna predvajati. Izberite MP3, M4A, OGG ali WAV.')); a.src = u; }); } finally { URL.revokeObjectURL(u); }
-  try { await (await caches.open(BOX)).put(KEY, new Response(f, { headers: { 'content-type': f.type || 'audio/mpeg' } })); } catch { throw new Error('Skladbe ni bilo mogoče shraniti. Morda na napravi zmanjkuje prostora.'); }
-  drop();
-}
+export async function saveTrack(f: File): Promise<void> { await saveOwnFile(BOX, f, 60); drop(); }
 export async function removeTrack() { drop(); await caches.delete(BOX); }

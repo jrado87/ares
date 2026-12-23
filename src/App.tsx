@@ -7,7 +7,7 @@ import { localIso } from './lib/weather';
 import { computeAlerts } from './lib/analysis';
 import { clean, sayAlert } from './lib/speech';
 import { speak, useSpeaking } from './voice/player';
-import { stopIntro, useIntro } from './voice/intro';
+import { INTROS, stopIntro, useIntro } from './voice/intro';
 import { onMusicStopped, setMusic } from './voice/music';
 import { newSession } from './personality/respond';
 import { Boot } from './ui/Boot';
@@ -46,7 +46,7 @@ export default function App() {
   // Skladba v ozadju počaka, da se končata zagon in pozdrav, med govorom pa se stiša.
   const intro = useIntro(), speaking = useSpeaking(), [hear, setHear] = useState(false), track = !!s.introName;
   useEffect(() => { setMusic({ on: s.music && track && !boot && intro === 'idle' && !hear, level: s.musicLevel, duck: speaking }); }, [s.music, track, s.introName, s.musicLevel, boot, intro, speaking, hear]);
-  useEffect(() => { onMusicStopped(() => setS((x) => ({ ...x, music: false }))); if ((s.intro as string) === 'own') setS((x) => ({ ...x, intro: 'chime' })); }, []);
+  useEffect(() => { onMusicStopped(() => setS((x) => ({ ...x, music: false }))); if (!(s.intro in INTROS)) setS((x) => ({ ...x, intro: 'start' })); }, []);
   const go = useCallback((t: Tab, d: string | null = null) => { setFocus(d); setTab(t); if (!d) scrollTo(0, 0); }, []);
   const dark = v ? v.liveIsForecast : false, savedAt = v ? localIso(v.fetchedAt, v.offset) : '';
   if (boot) return <Boot w={w} name={place.name} s={s} onDone={() => setBoot(false)} />;

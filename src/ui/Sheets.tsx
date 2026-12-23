@@ -6,7 +6,7 @@ import { describe } from '../lib/cities';
 import { prepare, stop, useVoice, voiceSize } from '../voice/player';
 import { LEVELS, type Level } from '../personality/engine';
 import { removeTrack, saveTrack, useMusic } from '../voice/music';
-import { INTROS, startIntro, stopIntro, useIntro, type Intro } from '../voice/intro';
+import { INTROS, removeMine, saveMine, startIntro, stopIntro, useIntro, type Intro } from '../voice/intro';
 import { Globe } from './Globe';
 import { Speak } from './Speak';
 import { Icon } from './icons';
@@ -75,11 +75,16 @@ export function SettingsSheet({ s, set, w, place, onClose, onBoot, install, geo 
 }
 
 function IntroPicker({ s, up }: { s: Settings; up: (p: Partial<Settings>) => void }) {
+  const [err, setErr] = useState(''), ready = s.intro !== 'off' && (s.intro !== 'mine' || !!s.mineName);
+  const pick = (f?: File) => { if (!f) return; setErr(''); stopIntro(); saveMine(f).then(() => up({ mineName: f.name }), (e: Error) => setErr(e.message)); };
   const sound = useIntro(), on = sound === 'playing' || sound === 'greeting';
   return (
     <><h3>Zvok ob zagonu</h3>
       <div className="levels" role="radiogroup" aria-label="Zvok ob zagonu">{(Object.keys(INTROS) as Intro[]).map((k) => <label key={k}><input type="radio" name="intro" checked={s.intro === k} onChange={() => { stopIntro(); up({ intro: k }); }} /><span>{INTROS[k].sl}<small>{INTROS[k].hint}</small></span></label>)}</div>
-      {s.intro !== 'off' && <button className="speak wide" onClick={() => { if (on) return stopIntro(); stop(); void startIntro({ kind: s.intro, voice: s.voice, lang: s.lang, sir: s.sir }); }}><Icon n={on ? 'stop' : 'play'} /><span>{on ? 'Ustavi' : 'Preizkusi zvok'}</span></button>}
+      {s.intro === 'mine' && <><p className="own mine"><label className="link">{s.mineName ? 'Zamenjaj zvok' : 'Izberi zvok s telefona'}<input className="sr" type="file" accept="audio/*,video/mp4" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>{s.mineName && <><span>{s.mineName}</span><button className="link" onClick={() => { stopIntro(); void removeMine(); up({ mineName: '' }); }}>Odstrani</button></>}</p>
+        <p className="note">Predvaja se največ prvih 30 sekund. Datoteka ostane samo na tej napravi.{!s.mineName && ' Dokler je ne izberete, se predvaja »Zagon sistema«.'}</p></>}
+      {err && <p className="err" role="alert">{err}</p>}
+      {ready && <button className="speak wide" onClick={() => { if (on) return stopIntro(); stop(); void startIntro({ kind: s.intro, voice: s.voice, lang: s.lang, sir: s.sir }); }}><Icon n={on ? 'stop' : 'play'} /><span>{on ? 'Ustavi' : 'Preizkusi zvok'}</span></button>}
       <p className="note">Brskalnik zvok pogosto dovoli šele po dotiku. Takrat se na zagonskem zaslonu prikaže »Dotaknite se za zvok«.</p></>);
 }
 function MusicPicker({ s, up }: { s: Settings; up: (p: Partial<Settings>) => void }) {
@@ -88,7 +93,7 @@ function MusicPicker({ s, up }: { s: Settings; up: (p: Partial<Settings>) => voi
   return (
     <><h3>Glasba v ozadju</h3>
       <p className="note">Vaša skladba se začne po zagonu in se ponavlja, dokler je aplikacija odprta. Med Aresovim govorom se stiša. Datoteka ostane samo na tej napravi.</p>
-      <p className="own"><label className="link">{s.introName ? 'Zamenjaj skladbo' : 'Izberi skladbo s telefona'}<input className="sr" type="file" accept="audio/*" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>{s.introName && <><span>{s.introName}</span><button className="link" onClick={() => { void removeTrack(); up({ introName: '' }); }}>Odstrani</button></>}</p>
+      <p className="own track"><label className="link">{s.introName ? 'Zamenjaj skladbo' : 'Izberi skladbo s telefona'}<input className="sr" type="file" accept="audio/*" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>{s.introName && <><span>{s.introName}</span><button className="link" onClick={() => { void removeTrack(); up({ introName: '' }); }}>Odstrani</button></>}</p>
       {err && <p className="err" role="alert">{err}</p>}
       {s.introName && <><Toggle on={s.music} set={(b) => up({ music: b })} label="Predvajaj v ozadju" hint={st === 'waiting' ? 'Začne se ob naslednjem dotiku' : st === 'error' ? 'Skladbe ni mogoče predvajati. Izberite jo znova.' : 'Hitro jo ustavite z noto na vrhu zaslona'} />
         <label className="rng"><span>Glasnost glasbe<b>{Math.round(s.musicLevel * 100)} %</b></span><input type="range" min=".05" max="1" step=".05" value={s.musicLevel} onChange={(e) => up({ musicLevel: +e.target.value })} /></label></>}</>);
