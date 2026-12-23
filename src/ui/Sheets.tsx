@@ -5,7 +5,8 @@ import { KOPER, cacheCount, locate, type Settings, type WeatherState } from '../
 import { describe } from '../lib/cities';
 import { prepare, stop, useVoice, voiceSize } from '../voice/player';
 import { LEVELS, type Level } from '../personality/engine';
-import { INTROS, removeOwn, saveOwn, startIntro, stopIntro, useIntro, type Intro } from '../voice/intro';
+import { removeTrack, saveTrack, useMusic } from '../voice/music';
+import { INTROS, startIntro, stopIntro, useIntro, type Intro } from '../voice/intro';
 import { Globe } from './Globe';
 import { Speak } from './Speak';
 import { Icon } from './icons';
@@ -66,6 +67,7 @@ export function SettingsSheet({ s, set, w, place, onClose, onBoot, install, geo 
       <div className="seg" role="group" aria-label="Vremenski učinki">{([['full', 'Animirano'], ['calm', 'Mirujoče'], ['off', 'Izklopljeno']] as const).map(([k, n]) => <button key={k} aria-pressed={s.fx === k} onClick={() => up({ fx: k })}>{n}</button>)}</div>
       <Toggle on={s.sir} set={(b) => up({ sir: b })} label="Angleški glas uporablja naziv »sir«" />
       {s.boot && <IntroPicker s={s} up={up} />}
+      <MusicPicker s={s} up={up} />
       <h3>Lokacija</h3><Toggle on={s.autoLoc} set={(b) => up({ autoLoc: b })} label="Samodejno osveževanje lokacije" hint="Deluje, ko je izbrana Moja lokacija in je dostop dovoljen" />
       <h3>Namestitev</h3>{standalone ? <p>Aplikacija je nameščena.</p> : install ? <button className="speak wide" onClick={() => void install.prompt()}><Icon n="plus" /><span>Namesti na napravo</span></button> : <p className="note">V Chromu na Androidu odprite meni ⋮ in izberite Dodaj na začetni zaslon.</p>}
       <p className="note">Podatki: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (CC BY 4.0, nekomercialna uporaba), radar <a href="https://www.rainviewer.com/" target="_blank" rel="noreferrer">RainViewer</a>, obrisi Natural Earth. Angleški glas: Kokoro-82M (Apache 2.0). Slovenski glas: <a href="https://github.com/dl1ch/open-slovene-speech" target="_blank" rel="noreferrer">Open Slovene Speech</a>, posnetki ARTUR 1.0, naglasi Sloleks 3.1 (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>), zvok je prilagojen.</p>
@@ -73,13 +75,21 @@ export function SettingsSheet({ s, set, w, place, onClose, onBoot, install, geo 
 }
 
 function IntroPicker({ s, up }: { s: Settings; up: (p: Partial<Settings>) => void }) {
-  const [err, setErr] = useState(''), sound = useIntro(), ready = s.intro !== 'off' && (s.intro !== 'own' || !!s.introName);
-  const pick = (f?: File) => { if (!f) return; setErr(''); saveOwn(f).then(() => up({ intro: 'own', introName: f.name }), (e: Error) => setErr(e.message)); };
+  const sound = useIntro(), on = sound === 'playing' || sound === 'greeting';
   return (
     <><h3>Zvok ob zagonu</h3>
       <div className="levels" role="radiogroup" aria-label="Zvok ob zagonu">{(Object.keys(INTROS) as Intro[]).map((k) => <label key={k}><input type="radio" name="intro" checked={s.intro === k} onChange={() => { stopIntro(); up({ intro: k }); }} /><span>{INTROS[k].sl}<small>{INTROS[k].hint}</small></span></label>)}</div>
-      {s.intro === 'own' && <p className="own"><label className="link">{s.introName ? 'Zamenjaj skladbo' : 'Izberi skladbo s telefona'}<input className="sr" type="file" accept="audio/*" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>{s.introName && <><span>{s.introName}</span><button className="link" onClick={() => { stopIntro(); void removeOwn(); up({ introName: '' }); }}>Odstrani</button></>}</p>}
-      {err && <p className="err" role="alert">{err}</p>}
-      {ready && <button className="speak wide" onClick={() => { if (sound === 'playing') return stopIntro(); stop(); void startIntro({ kind: s.intro, voice: s.voice, lang: s.lang, sir: s.sir }); }}><Icon n={sound === 'playing' ? 'stop' : 'play'} /><span>{sound === 'playing' ? 'Ustavi' : 'Preizkusi zvok'}</span></button>}
+      {s.intro !== 'off' && <button className="speak wide" onClick={() => { if (on) return stopIntro(); stop(); void startIntro({ kind: s.intro, voice: s.voice, lang: s.lang, sir: s.sir }); }}><Icon n={on ? 'stop' : 'play'} /><span>{on ? 'Ustavi' : 'Preizkusi zvok'}</span></button>}
       <p className="note">Brskalnik zvok pogosto dovoli šele po dotiku. Takrat se na zagonskem zaslonu prikaže »Dotaknite se za zvok«.</p></>);
+}
+function MusicPicker({ s, up }: { s: Settings; up: (p: Partial<Settings>) => void }) {
+  const [err, setErr] = useState(''), st = useMusic();
+  const pick = (f?: File) => { if (!f) return; setErr(''); up({ introName: '' }); saveTrack(f).then(() => up({ music: true, introName: f.name }), (e: Error) => { setErr(e.message); up({ introName: s.introName }); }); };
+  return (
+    <><h3>Glasba v ozadju</h3>
+      <p className="note">Vaša skladba se začne po zagonu in se ponavlja, dokler je aplikacija odprta. Med Aresovim govorom se stiša. Datoteka ostane samo na tej napravi.</p>
+      <p className="own"><label className="link">{s.introName ? 'Zamenjaj skladbo' : 'Izberi skladbo s telefona'}<input className="sr" type="file" accept="audio/*" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>{s.introName && <><span>{s.introName}</span><button className="link" onClick={() => { void removeTrack(); up({ introName: '' }); }}>Odstrani</button></>}</p>
+      {err && <p className="err" role="alert">{err}</p>}
+      {s.introName && <><Toggle on={s.music} set={(b) => up({ music: b })} label="Predvajaj v ozadju" hint={st === 'waiting' ? 'Začne se ob naslednjem dotiku' : st === 'error' ? 'Skladbe ni mogoče predvajati. Izberite jo znova.' : 'Hitro jo ustavite z noto na vrhu zaslona'} />
+        <label className="rng"><span>Glasnost glasbe<b>{Math.round(s.musicLevel * 100)} %</b></span><input type="range" min=".05" max="1" step=".05" value={s.musicLevel} onChange={(e) => up({ musicLevel: +e.target.value })} /></label></>}</>);
 }

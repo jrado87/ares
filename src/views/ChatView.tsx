@@ -8,10 +8,12 @@ import type { Lang } from '../voice/player';
 import { Icon } from '../ui/icons';
 export interface Msg { q?: string; r?: Voiced }
 const ASK = ['Bo jutri deževalo?', 'Pripravi poročilo za naslednje tri dni', 'Kdaj naj pokosim travo?', 'Bo konec tedna burja?', 'Analiziraj naslednjih 48 ur', 'Primerjaj jutri in petek', 'Lahko jutri pripravim žar?', 'Kako zanesljiva je napoved?'];
-export function ChatView({ v, sir, humour, lang, mic, places, log, setLog, session, onDay, onPlace }: { v: View | null; sir: boolean; humour: Level; lang: Lang; mic: boolean; places: Place[]; log: Msg[]; setLog: (f: (l: Msg[]) => Msg[]) => void; session: Session; onDay: (d: string) => void; onPlace: (p: Place) => void }) {
+export function ChatView({ v, sir, humour, lang, mic, onHear, places, log, setLog, session, onDay, onPlace }: { v: View | null; sir: boolean; humour: Level; lang: Lang; mic: boolean; onHear: (b: boolean) => void; places: Place[]; log: Msg[]; setLog: (f: (l: Msg[]) => Msg[]) => void; session: Session; onDay: (d: string) => void; onPlace: (p: Place) => void }) {
   const [q, setQ] = useState(''), end = useRef<HTMLDivElement>(null), [hear, setHear] = useState(false), [micErr, setMicErr] = useState('');
   const send = (t: string) => { const s = t.trim(); if (!s) return; setQ(''); setLog((l) => [...l, { q: s }, { r: respond(s, v, session, { sir, places, level: humour }) }].slice(-60)); };
   useEffect(() => { if (log.length) end.current?.scrollIntoView({ block: 'end' }); }, [log]);
+  // Med poslušanjem mikrofona glasba utihne, sicer bi motila prepoznavanje.
+  useEffect(() => { onHear(hear); return () => onHear(false); }, [hear]);
   const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
   const listen = () => { const r = new SR(); r.lang = 'sl-SI'; r.interimResults = false; setMicErr(''); setHear(true); r.onresult = (e: any) => send(e.results[0][0].transcript); r.onerror = (e: any) => setMicErr(e.error === 'not-allowed' ? 'Mikrofon ni dovoljen.' : 'Govora nisem prepoznal.'); r.onend = () => setHear(false); r.start(); };
   return (

@@ -37,6 +37,7 @@ const P: Record<string, string> = {
   map: 'M3 7c4-3 6 2 9 0s5-3 9 0M3 12c4-3 6 2 9 0s5-3 9 0M3 17c4-3 6 2 9 0s5-3 9 0', chat: 'M4 5h16v11H11l-4 4v-4H4z', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   pin: 'M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11ZM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', play: 'M8 5l11 7-11 7z', stop: 'M7 7h10v10H7z', close: 'M6 6l12 12M18 6L6 18', refresh: 'M19 8a8 8 0 1 0 1 6M20 4v5h-5',
   star: 'M12 4l2.400 5.200 5.600.7-4.100 3.900 1.100 5.600-5-2.800-5 2.800 1.100-5.600L4 9.900l5.600-.7z', send: 'M4 12h15M13 6l6 6-6 6', mic: 'M12 4a2.500 2.500 0 0 1 2.500 2.500v5a2.500 2.500 0 0 1-5 0v-5A2.500 2.500 0 0 1 12 4ZM6 11a6 6 0 0 0 12 0M12 17v3', warn: 'M12 4l9 16H3zM12 10v4M12 17v.1', plus: 'M12 6v12M6 12h12', minus: 'M6 12h12', chevron: 'M6 9l6 6 6-6', pause: 'M9 6v12M15 6v12',
+  music: 'M9 18V6l10-2v11M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z',
 };
 export const Icon = ({ n, size = 22 }: { n: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]} /></svg>;
 export const WindArrow = ({ dir, size = 16 }: { dir: number; size?: number }) => Number.isFinite(dir) ? <svg className="warrow" width={size} height={size} viewBox="0 0 16 16" style={{ transform: `rotate(${dir + 180}deg)` }} aria-hidden="true"><path d="M8 1.500L12 13 8 10.500 4 13z" /></svg> : null;

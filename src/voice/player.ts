@@ -8,6 +8,7 @@ export interface VoiceState { status: 'idle' | 'loading' | 'ready' | 'error'; pr
 let state: VoiceState = { status: 'idle', progress: 0, speaking: false, loaded: [] };
 const subs = new Set<() => void>();
 const set = (p: Partial<VoiceState>) => { state = { ...state, ...p }; subs.forEach((f) => f()); };
+export const useSpeaking = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => state.speaking);
 export const useVoice = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => state);
 
 const BASE = `${import.meta.env.BASE_URL}voice/`, CACHE = 'ares-voice-v2';
